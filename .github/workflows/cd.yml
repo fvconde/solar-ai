@@ -126,3 +126,17 @@ jobs:
             --project "$GCP_PROJECT_ID" \
             --region "$GCP_REGION" \
             --quiet
+
+      # Mantem so as 3 imagens mais recentes no Artifact Registry e nunca apaga
+      # a que esta em producao. Precisa do papel roles/artifactregistry.repoAdmin
+      # na conta de servico de deploy; sem ele, avisa e o deploy segue valendo.
+      - name: Limpar imagens antigas do Artifact Registry
+        continue-on-error: true
+        env:
+          IMAGEM: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GCP_ARTIFACT_REGISTRY }}/solar-agente
+          SERVICO: solar-agente
+          REGIAO: ${{ vars.GCP_REGION }}
+          PROJETO: ${{ vars.GCP_PROJECT_ID }}
+          TAG_ATUAL: ${{ github.sha }}
+          MANTER: '3'
+        run: bash scripts/limpar_imagens.sh
